@@ -1104,9 +1104,17 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 drc = full;
                 tv = inset;
                 break;
-            case LAYOUT_HYBRID:  // the GamePad is drawn over the TV: full screen in menus, an inset for the Wind Waker's songs
-                tv = full;
-                drc = hybridMenu ? full : hybridBaton ? inset : null;
+            case LAYOUT_HYBRID:  // the GamePad is drawn over the TV: full screen in menus, side by side for the Wind Waker's songs
+                if (hybridMenu) {
+                    tv = full;
+                    drc = full;
+                } else if (hybridBaton) {
+                    tv = new RectF(0, 0, W * 0.7f, H);
+                    drc = new RectF(W * 0.7f, 0, W, H * 0.75f);
+                } else {
+                    tv = full;
+                    drc = null;
+                }
                 break;
             default:
                 tv = full;
@@ -1118,6 +1126,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 drc == null ? null : new float[] {drc.left, drc.top, drc.width(), drc.height()}, drc != null);
         controls.setDrcRect(drc == null ? null : fit(drc, DRC_ASPECT));
         controls.setDrcMenu(layout == LAYOUT_HYBRID && hybridMenu);
+        controls.setDrcBaton(layout == LAYOUT_HYBRID && hybridBaton);
         controls.setTvRect(fit(tv, TV_ASPECT));
         controls.setClimbHud(prefs.getBoolean("mod_climb", false));
         controls.setPerfHud(prefs.getBoolean("perf_hud", false));
