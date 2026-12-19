@@ -489,10 +489,19 @@ final class ControlsView extends View {
 
     // the GamePad's touch menus fill the screen (hybrid layout): only A, B and pause stay
     private boolean drcMenu;
+    // the Wind Waker's songs (hybrid layout): side by side with the TV; keep only conducting controls
+    private boolean drcBaton;
 
     void setDrcMenu(boolean on) {
         if (on == drcMenu) return;
         drcMenu = on;
+        if (on) for (Ctl c : controls) if (!shown(c)) release(c);
+        invalidate();
+    }
+
+    void setDrcBaton(boolean on) {
+        if (on == drcBaton) return;
+        drcBaton = on;
         if (on) for (Ctl c : controls) if (!shown(c)) release(c);
         invalidate();
     }
@@ -508,6 +517,8 @@ final class ControlsView extends View {
         if (c.kind == K_MENU || c.kind == K_EDIT) return menuShown;
         if (!controlsVisible) return false;
         if (drcMenu && !(c.id.equals("a") || c.id.equals("b") || c.id.equals("pause"))) return false;
+        if (drcBaton && !(c.kind == K_STICK || c.kind == K_CAMSTICK
+                || c.id.equals("a") || c.id.equals("b") || c.id.equals("pause"))) return false;
         if (c.kind == K_MACRO) return combatShown();
         // D-pad items Link doesn't have yet are hidden: the Wind Waker (up), the cannon (left: it fires
         // bombs) and the salvage hook (right)
